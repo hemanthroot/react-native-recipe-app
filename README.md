@@ -1,5 +1,14 @@
-<h1 align="center">🍽️ React Native Recipe App 🍽️</h1>
+<h1 align="center">🍽️ CulinaShare: Premium React Native Recipe App 🍽️</h1>
 
+<div align="center">
+  <img src="./mobile/assets/images/hero-mockup.png" alt="Hero Banner" width="100%">
+</div>
+
+### 🌐 [Click Here to Instantly Use the Live Web Version!](https://hemanthroot.github.io/react-native-recipe-app/)
+
+<div align="center">
+  <img src="./mobile/assets/images/ui-screens.png" alt="UI Screens" width="100%">
+</div>
 
 Highlights:
 
