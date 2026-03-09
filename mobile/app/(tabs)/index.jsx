@@ -642,16 +642,27 @@ const HomeScreen = () => {
                 onPress={async () => {
                   const { status } = await Location.requestForegroundPermissionsAsync();
                   if (status === 'granted') {
-                    let loc = await Location.getLastKnownPositionAsync({});
-                    if (!loc) {
-                      loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-                    }
-                    const [addr] = await Location.reverseGeocodeAsync({
-                      latitude: loc.coords.latitude,
-                      longitude: loc.coords.longitude
-                    });
-                    if (addr && addr.country) {
-                      handleSelectLocation({ type: 'country', name: addr.country, state: addr.region });
+                    try {
+                      let loc = await Location.getLastKnownPositionAsync({});
+                      if (!loc) {
+                        loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
+                      }
+                      const [addr] = await Location.reverseGeocodeAsync({
+                        latitude: loc.coords.latitude,
+                        longitude: loc.coords.longitude
+                      });
+                      if (addr && addr.country) {
+                        handleSelectLocation({ type: 'country', name: addr.country, state: addr.region });
+                      } else {
+                        handleSelectLocation({ type: 'global', name: 'Global' });
+                      }
+                    } catch (locationError) {
+                      console.error("Location fetch failed:", locationError);
+                      // Fallback gracefully on timeout
+                      handleSelectLocation({ type: 'global', name: 'Global' });
+                      if (Platform.OS !== 'web') {
+                        Alert.alert("Location Unavailable", "We couldn't get your location within the time limit. Defaulting to Global Discovery.");
+                      }
                     }
                   } else {
                     Platform.OS === 'web' ? alert("Permission Denied: We need location access to find recipes near you.") : Alert.alert("Permission Denied", "We need location access to find recipes near you.");

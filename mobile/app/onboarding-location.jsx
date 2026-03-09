@@ -45,7 +45,7 @@ const OnboardingLocationScreen = () => {
         try {
             let loc = await Location.getLastKnownPositionAsync({});
             if (!loc) {
-                loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+                loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
             }
             const [addr] = await Location.reverseGeocodeAsync({
                 latitude: loc.coords.latitude,
@@ -61,8 +61,13 @@ const OnboardingLocationScreen = () => {
             });
             setStep(4); // Move to Radius selection
         } catch (error) {
-            console.error(error);
-            Alert.alert("Error", "Could not get current location.");
+            console.error("Location timeout error:", error);
+            if (Platform.OS !== 'web') {
+                Alert.alert("Location Error", "Taking too long to get GPS lock. Falling back to Global Discovery.");
+            } else {
+                alert("Location Error: Falling back to Global Discovery.");
+            }
+            setSelectedConfig({ type: 'global', name: 'Global' });
         }
     };
 
