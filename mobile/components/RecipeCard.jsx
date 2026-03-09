@@ -1,51 +1,70 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, Image, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { COLORS } from "../constants/colors";
-import { recipeCardStyles } from "../assets/styles/home.styles";
+import { THEME } from "../constants/PremiumStyles";
 
 export default function RecipeCard({ recipe }) {
   const router = useRouter();
 
   return (
     <TouchableOpacity
-      style={recipeCardStyles.container}
+      style={{
+        width: '48%',
+        backgroundColor: THEME.colors.surface,
+        borderRadius: 20,
+        marginBottom: 20,
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: THEME.colors.border,
+      }}
       onPress={() => router.push(`/recipe/${recipe.id}`)}
-      activeOpacity={0.8}
+      activeOpacity={0.9}
     >
-      <View style={recipeCardStyles.imageContainer}>
+      <View style={{ height: 150 }}>
         <Image
           source={{ uri: recipe.image }}
-          style={recipeCardStyles.image}
-          contentFit="cover"
-          transition={300}
+          style={{ width: '100%', height: '100%' }}
+          resizeMode="cover"
         />
+        <View style={{
+          position: 'absolute',
+          top: 10,
+          right: 10,
+          backgroundColor: 'rgba(2, 44, 34, 0.8)',
+          padding: 5,
+          borderRadius: 8
+        }}>
+          <Ionicons name="heart-outline" size={16} color={THEME.colors.secondary} />
+        </View>
+
+        {recipe.isCommunity && (
+          <View style={{
+            position: 'absolute',
+            bottom: 10,
+            left: 10,
+            backgroundColor: THEME.colors.secondary,
+            paddingHorizontal: 8,
+            paddingVertical: 2,
+            borderRadius: 6
+          }}>
+            <Text style={{ color: THEME.colors.background, fontSize: 10, fontWeight: '800' }}>COMMUNITY</Text>
+          </View>
+        )}
       </View>
 
-      <View style={recipeCardStyles.content}>
-        <Text style={recipeCardStyles.title} numberOfLines={2}>
+      <View style={{ padding: 12 }}>
+        <Text style={{
+          color: 'white',
+          fontSize: 16,
+          fontWeight: '700',
+          fontFamily: Platform.OS === 'ios' ? 'Optima' : 'serif'
+        }} numberOfLines={1}>
           {recipe.title}
         </Text>
-        {recipe.description && (
-          <Text style={recipeCardStyles.description} numberOfLines={2}>
-            {recipe.description}
-          </Text>
-        )}
 
-        <View style={recipeCardStyles.footer}>
-          {recipe.cookTime && (
-            <View style={recipeCardStyles.timeContainer}>
-              <Ionicons name="time-outline" size={14} color={COLORS.textLight} />
-              <Text style={recipeCardStyles.timeText}>{recipe.cookTime}</Text>
-            </View>
-          )}
-          {recipe.servings && (
-            <View style={recipeCardStyles.servingsContainer}>
-              <Ionicons name="people-outline" size={14} color={COLORS.textLight} />
-              <Text style={recipeCardStyles.servingsText}>{recipe.servings}</Text>
-            </View>
-          )}
+        <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
+          <Ionicons name="time-outline" size={14} color={THEME.colors.secondary} style={{ marginRight: 5 }} />
+          <Text style={{ color: THEME.colors.textDim, fontSize: 12 }}>{recipe.cookTime}</Text>
         </View>
       </View>
     </TouchableOpacity>

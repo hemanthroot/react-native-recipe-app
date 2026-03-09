@@ -1,102 +1,89 @@
-import { useSignUp } from "@clerk/clerk-expo";
-import { useState } from "react";
 import {
   View,
   Text,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  TextInput,
   TouchableOpacity,
+  Image,
 } from "react-native";
-import { authStyles } from "../../assets/styles/auth.styles";
-import { Image } from "expo-image";
-import { COLORS } from "../../constants/colors";
-const VerifyEmail = ({ email, onBack }) => {
-  const { isLoaded, signUp, setActive } = useSignUp();
-  const [code, setCode] = useState("");
-  const [loading, setLoading] = useState(false);
+import { useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 
-  const handleVerification = async () => {
-    if (!isLoaded) return;
+import { premiumStyles, THEME } from "../../constants/PremiumStyles";
 
-    setLoading(true);
-    try {
-      const signUpAttempt = await signUp.attemptEmailAddressVerification({ code });
-
-      if (signUpAttempt.status === "complete") {
-        await setActive({ session: signUpAttempt.createdSessionId });
-      } else {
-        Alert.alert("Error", "Verification failed. Please try again.");
-        console.error(JSON.stringify(signUpAttempt, null, 2));
-      }
-    } catch (err) {
-      Alert.alert("Error", err.errors?.[0]?.message || "Verification failed");
-      console.error(JSON.stringify(err, null, 2));
-    } finally {
-      setLoading(false);
-    }
-  };
+const VerifyEmail = () => {
+  const router = useRouter();
 
   return (
-    <View style={authStyles.container}>
+    <LinearGradient
+      colors={[THEME.colors.background, THEME.colors.primary]}
+      style={premiumStyles.container}
+    >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={authStyles.keyboardView}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
+        style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={authStyles.scrollContent}
+          contentContainerStyle={premiumStyles.scrollContainer}
           showsVerticalScrollIndicator={false}
         >
-          {/* Image Container */}
-          <View style={authStyles.imageContainer}>
+          <View style={premiumStyles.logoContainer}>
             <Image
-              source={require("../../assets/images/i3.png")}
-              style={authStyles.image}
-              contentFit="contain"
+              source={require("../../assets/images/logo.png")}
+              style={premiumStyles.logo}
+              resizeMode="contain"
             />
           </View>
 
-          {/* Title */}
-          <Text style={authStyles.title}>Verify Your Email</Text>
-          <Text style={authStyles.subtitle}>We&apos;ve sent a verification code to {email}</Text>
+          <Text style={premiumStyles.title}>Check Your Email</Text>
+          <Text style={premiumStyles.subtitle}>We've sent a confirmation link to your inbox.</Text>
 
-          <View style={authStyles.formContainer}>
-            {/* Verification Code Input */}
-            <View style={authStyles.inputContainer}>
-              <TextInput
-                style={authStyles.textInput}
-                placeholder="Enter verification code"
-                placeholderTextColor={COLORS.textLight}
-                value={code}
-                onChangeText={setCode}
-                keyboardType="number-pad"
-                autoCapitalize="none"
-              />
+          <View style={premiumStyles.glassCard}>
+            <View style={{ alignItems: 'center', marginBottom: 20 }}>
+              <View style={{
+                backgroundColor: 'rgba(242, 185, 13, 0.1)',
+                padding: 20,
+                borderRadius: 50,
+                marginBottom: 20
+              }}>
+                <Ionicons name="mail-open-outline" size={60} color={THEME.colors.secondary} />
+              </View>
+              <Text style={{
+                color: 'white',
+                textAlign: 'center',
+                fontSize: 16,
+                lineHeight: 24,
+                marginBottom: 10
+              }}>
+                Please tap the link in the email to verify your account and start your culinary journey.
+              </Text>
             </View>
 
-            {/* Verify Button */}
             <TouchableOpacity
-              style={[authStyles.authButton, loading && authStyles.buttonDisabled]}
-              onPress={handleVerification}
-              disabled={loading}
+              style={premiumStyles.primaryButton}
+              onPress={() => router.replace("/sign-in")}
               activeOpacity={0.8}
             >
-              <Text style={authStyles.buttonText}>{loading ? "Verifying..." : "Verify Email"}</Text>
+              <Text style={premiumStyles.buttonText}>BACK TO SIGN IN</Text>
             </TouchableOpacity>
 
-            {/* Back to Sign Up */}
-            <TouchableOpacity style={authStyles.linkContainer} onPress={onBack}>
-              <Text style={authStyles.linkText}>
-                <Text style={authStyles.link}>Back to Sign Up</Text>
+            <TouchableOpacity
+              style={[premiumStyles.secondaryButton, { marginTop: 10 }]}
+              onPress={() => {
+                // Logic for resending could go here if needed
+              }}
+            >
+              <Text style={premiumStyles.secondaryButtonText}>
+                Didn't receive code? <Text style={premiumStyles.linkText}>Resend Link</Text>
               </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </View>
+    </LinearGradient>
   );
 };
+
 export default VerifyEmail;

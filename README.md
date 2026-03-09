@@ -48,3 +48,7 @@ cd mobile
 npm install
 npx expo start
 ```
+
+---
+
+<p align="center">Built with ❤️ by <a href="https://github.com/hemanthroot">Hemanth</a></p>

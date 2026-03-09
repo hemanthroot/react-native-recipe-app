@@ -1,58 +1,42 @@
-import { useAuth } from "@clerk/clerk-expo";
 import { Redirect, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { COLORS } from "../../constants/colors";
-import { useDemoAuth } from "../_layout";
+import { useAuth } from "../../context/AuthContext";
+import { THEME } from "../../constants/PremiumStyles";
+import { View, Platform } from "react-native";
 
 const TabsLayout = () => {
-  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
-  
-  // Use demo auth if Clerk is not configured
-  let isSignedIn, isLoaded;
-  
-  if (!publishableKey) {
-    const demoAuth = useDemoAuth();
-    // Auto sign in for demo mode
-    if (!demoAuth.isSignedIn) {
-      demoAuth.signIn();
-    }
-    isSignedIn = true;
-    isLoaded = true;
-  } else {
-    const auth = useAuth();
-    isSignedIn = auth.isSignedIn;
-    isLoaded = auth.isLoaded;
-  }
+  const { session, loading } = useAuth();
 
-  if (!isLoaded) return null;
+  if (loading) return null;
 
-  if (!isSignedIn) return <Redirect href={"/(auth)/sign-in"} />;
+  if (!session) return <Redirect href={"/sign-in"} />;
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.textLight,
+        tabBarActiveTintColor: THEME.colors.secondary,
+        tabBarInactiveTintColor: THEME.colors.textDim,
         tabBarStyle: {
-          backgroundColor: COLORS.white,
-          borderTopColor: COLORS.border,
+          backgroundColor: THEME.colors.background,
+          borderTopColor: 'rgba(242, 185, 13, 0.2)',
           borderTopWidth: 1,
-          paddingBottom: 8,
-          paddingTop: 8,
-          height: 80,
+          height: 90,
+          paddingTop: 10,
+          paddingBottom: Platform.OS === 'ios' ? 30 : 10,
         },
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: "600",
+          letterSpacing: 0.5,
         },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: "Recipes",
-          tabBarIcon: ({ color, size }) => <Ionicons name="restaurant" size={size} color={color} />,
+          title: "Discovery",
+          tabBarIcon: ({ color, size }) => <Ionicons name="compass" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -65,8 +49,15 @@ const TabsLayout = () => {
       <Tabs.Screen
         name="favorites"
         options={{
-          title: "Favorites",
-          tabBarIcon: ({ color, size }) => <Ionicons name="heart" size={size} color={color} />,
+          title: "Library",
+          tabBarIcon: ({ color, size }) => <Ionicons name="bookmark" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="upload"
+        options={{
+          title: "Upload",
+          tabBarIcon: ({ color, size }) => <Ionicons name="add-circle" size={size} color={color} />,
         }}
       />
     </Tabs>

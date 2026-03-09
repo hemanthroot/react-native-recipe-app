@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "CulinaShare",
+    "slug": "culinashare",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -18,10 +18,15 @@
       },
       "edgeToEdgeEnabled": true
     },
+    "description": "CulinaShare - The Cinematic Recipe Discovery Platform",
+    "githubUrl": "https://github.com/culinashare",
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "CulinaShare",
+      "shortName": "CulinaShare",
+      "themeColor": "#064e3b"
     },
     "plugins": [
       "expo-router",

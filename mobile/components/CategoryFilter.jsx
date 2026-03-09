@@ -1,32 +1,45 @@
-import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { Image } from "expo-image";
-import { homeStyles } from "../assets/styles/home.styles";
+import { View, Text, TouchableOpacity, ScrollView, Image, Platform } from "react-native";
+import { THEME } from "../constants/PremiumStyles";
 
 export default function CategoryFilter({ categories, selectedCategory, onSelectCategory }) {
   return (
-    <View style={homeStyles.categoryFilterContainer}>
+    <View style={{ marginTop: 10 }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={homeStyles.categoryFilterScrollContent}
+        contentContainerStyle={{ paddingHorizontal: 20 }}
       >
         {categories.map((category) => {
           const isSelected = selectedCategory === category.name;
           return (
             <TouchableOpacity
               key={category.id}
-              style={[homeStyles.categoryButton, isSelected && homeStyles.selectedCategory]}
+              style={{
+                backgroundColor: isSelected ? THEME.colors.secondary : THEME.colors.surface,
+                paddingHorizontal: 20,
+                paddingVertical: 10,
+                borderRadius: 25,
+                marginRight: 10,
+                borderWidth: 1,
+                borderColor: isSelected ? THEME.colors.secondary : THEME.colors.border,
+                flexDirection: 'row',
+                alignItems: 'center'
+              }}
               onPress={() => onSelectCategory(category.name)}
-              activeOpacity={0.7}
+              activeOpacity={0.8}
             >
               <Image
                 source={{ uri: category.image }}
-                style={[homeStyles.categoryImage, isSelected && homeStyles.selectedCategoryImage]}
-                contentFit="cover"
-                transition={300}
+                style={{ width: 24, height: 24, borderRadius: 12, marginRight: 8 }}
+                resizeMode="cover"
               />
               <Text
-                style={[homeStyles.categoryText, isSelected && homeStyles.selectedCategoryText]}
+                style={{
+                  color: isSelected ? THEME.colors.background : THEME.colors.text,
+                  fontWeight: '700',
+                  fontSize: 14,
+                  letterSpacing: 0.5
+                }}
               >
                 {category.name}
               </Text>

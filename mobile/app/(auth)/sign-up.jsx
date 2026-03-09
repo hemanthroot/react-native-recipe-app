@@ -7,80 +7,96 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
+  Image,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useSignUp } from "@clerk/clerk-expo";
 import { useState } from "react";
-import { authStyles } from "../../assets/styles/auth.styles";
-import { Image } from "expo-image";
-import { COLORS } from "../../constants/colors";
-
 import { Ionicons } from "@expo/vector-icons";
-import VerifyEmail from "./verify-email";
+import { LinearGradient } from "expo-linear-gradient";
+
+import { supabase } from "../../lib/supabase";
+import { premiumStyles, THEME } from "../../constants/PremiumStyles";
 
 const SignUpScreen = () => {
   const router = useRouter();
-  const { isLoaded, signUp } = useSignUp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [pendingVerification, setPendingVerification] = useState(false);
 
   const handleSignUp = async () => {
-    if (!email || !password) return Alert.alert("Error", "Please fill in all fields");
-    if (password.length < 6) return Alert.alert("Error", "Password must be at least 6 characters");
-
-    if (!isLoaded) return;
+    if (!email || !password || !confirmPassword) {
+      return Alert.alert("Error", "Please fill in all fields");
+    }
+    if (password !== confirmPassword) {
+      return Alert.alert("Error", "Passwords do not match");
+    }
+    if (password.length < 6) {
+      return Alert.alert("Error", "Password must be at least 6 characters");
+    }
 
     setLoading(true);
 
     try {
-      await signUp.create({ emailAddress: email, password });
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+      });
 
-      await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-
-      setPendingVerification(true);
+      if (error) {
+        Alert.alert("Error", error.message);
+      } else {
+        Alert.alert(
+          "Success",
+          "Account created! Please check your email for a confirmation link.",
+          [{
+            text: "OK", onPress: () => router.replace({
+              pathname: "/sign-in",
+              params: { email }
+            })
+          }]
+        );
+      }
     } catch (err) {
-      Alert.alert("Error", err.errors?.[0]?.message || "Failed to create account");
-      console.error(JSON.stringify(err, null, 2));
+      Alert.alert("Error", "An unexpected error occurred");
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  if (pendingVerification)
-    return <VerifyEmail email={email} onBack={() => setPendingVerification(false)} />;
-
   return (
-    <View style={authStyles.container}>
+    <LinearGradient
+      colors={[THEME.colors.background, THEME.colors.primary]}
+      style={premiumStyles.container}
+    >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
-        style={authStyles.keyboardView}
+        style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={authStyles.scrollContent}
+          contentContainerStyle={premiumStyles.scrollContainer}
           showsVerticalScrollIndicator={false}
         >
-          {/* Image Container */}
-          <View style={authStyles.imageContainer}>
+          <View style={premiumStyles.logoContainer}>
             <Image
-              source={require("../../assets/images/i2.png")}
-              style={authStyles.image}
-              contentFit="contain"
+              source={require("../../assets/images/logo.png")}
+              style={premiumStyles.logo}
+              resizeMode="contain"
             />
           </View>
 
-          <Text style={authStyles.title}>Create Account</Text>
+          <Text style={premiumStyles.title}>Join CulinaShare</Text>
+          <Text style={premiumStyles.subtitle}>Start Your Culinary Journey</Text>
 
-          <View style={authStyles.formContainer}>
-            {/* Email Input */}
-            <View style={authStyles.inputContainer}>
+          <View style={premiumStyles.glassCard}>
+            <View style={premiumStyles.inputGroup}>
+              <Text style={premiumStyles.label}>Email Address</Text>
               <TextInput
-                style={authStyles.textInput}
-                placeholder="Enter email"
-                placeholderTextColor={COLORS.textLight}
+                style={premiumStyles.input}
+                placeholder="chef@culinashare.com"
+                placeholderTextColor={THEME.colors.textDim}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -88,51 +104,53 @@ const SignUpScreen = () => {
               />
             </View>
 
-            {/* Password Input */}
-            <View style={authStyles.inputContainer}>
+            <View style={premiumStyles.inputGroup}>
+              <Text style={premiumStyles.label}>Password</Text>
               <TextInput
-                style={authStyles.textInput}
-                placeholder="Enter password"
-                placeholderTextColor={COLORS.textLight}
+                style={premiumStyles.input}
+                placeholder="••••••••"
+                placeholderTextColor={THEME.colors.textDim}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
               />
-              <TouchableOpacity
-                style={authStyles.eyeButton}
-                onPress={() => setShowPassword(!showPassword)}
-              >
-                <Ionicons
-                  name={showPassword ? "eye-outline" : "eye-off-outline"}
-                  size={20}
-                  color={COLORS.textLight}
-                />
-              </TouchableOpacity>
             </View>
 
-            {/* Sign Up Button */}
+            <View style={premiumStyles.inputGroup}>
+              <Text style={premiumStyles.label}>Confirm Password</Text>
+              <TextInput
+                style={premiumStyles.input}
+                placeholder="••••••••"
+                placeholderTextColor={THEME.colors.textDim}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+              />
+            </View>
+
             <TouchableOpacity
-              style={[authStyles.authButton, loading && authStyles.buttonDisabled]}
+              style={[premiumStyles.primaryButton, loading && { opacity: 0.7 }]}
               onPress={handleSignUp}
               disabled={loading}
               activeOpacity={0.8}
             >
-              <Text style={authStyles.buttonText}>
-                {loading ? "Creating Account..." : "Sign Up"}
-              </Text>
+              <Text style={premiumStyles.buttonText}>{loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}</Text>
             </TouchableOpacity>
 
-            {/* Sign In Link */}
-            <TouchableOpacity style={authStyles.linkContainer} onPress={() => router.back()}>
-              <Text style={authStyles.linkText}>
-                Already have an account? <Text style={authStyles.link}>Sign In</Text>
+            <TouchableOpacity
+              style={premiumStyles.secondaryButton}
+              onPress={() => router.back()}
+            >
+              <Text style={premiumStyles.secondaryButtonText}>
+                Already a member? <Text style={premiumStyles.linkText}>Sign In</Text>
               </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </View>
+    </LinearGradient>
   );
 };
 export default SignUpScreen;
